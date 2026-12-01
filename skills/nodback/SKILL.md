@@ -1,14 +1,14 @@
 ---
-name: rowcall
-description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, UI changes with screenshots or live mocks, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the decisions back with ArtifactData and act on them. Run it when the user types /rowcall or asks for a review page. On your own, only offer it, in one sentence, when ten or more items need their decision and they said they will review later or away from the terminal; never publish a page they did not ask for.
+name: nodback
+description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, UI changes with screenshots or live mocks, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the decisions back with ArtifactData and act on them. Run it when the user types /nodback or asks for a review page. On your own, only offer it, in one sentence, when ten or more items need their decision and they said they will review later or away from the terminal; never publish a page they did not ask for.
 argument-hint: '<what to review, e.g. the audit findings>'
 ---
 
-# rowcall
+# nodback
 
-**If the user typed `/rowcall` or asked for a review page:** build it. `$ARGUMENTS` says what to review; if it is empty, use the list that most recently needed their decision in this conversation and say which list you picked.
+**If the user typed `/nodback` or asked for a review page:** build it. `$ARGUMENTS` says what to review; if it is empty, use the list that most recently needed their decision in this conversation and say which list you picked.
 
-**If you loaded this skill yourself:** don't publish anything. Offer it in one sentence ("Want a rowcall page for these 14 findings?") and continue only on a yes. Offer only when ten or more items each need a decision and the user said they'll review later, on their phone or away from the terminal. A page lands in their claude.ai account and costs their time, so it must never come as a surprise.
+**If you loaded this skill yourself:** don't publish anything. Offer it in one sentence ("Want a nodback page for these 14 findings?") and continue only on a yes. Offer only when ten or more items each need a decision and the user said they'll review later, on their phone or away from the terminal. A page lands in their claude.ai account and costs their time, so it must never come as a surprise.
 
 You publish a page with one row per item. The user decides each row on any device, whenever they like. Every decision lands in the artifact's database, and you read it with one tool call. Nobody copies answers back into chat, and you never have to guess which "#14" they meant.
 

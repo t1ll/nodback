@@ -1,14 +1,14 @@
 {
-  "name": "rowcall",
+  "name": "nodback",
   "owner": {
     "name": "Tillmann Felippi"
   },
   "plugins": [
     {
-      "name": "rowcall",
+      "name": "nodback",
       "source": "./",
       "description": "Review an agent's work with Approve / Change / Skip per item. Claude reads your decisions back."
     }
   ],
-  "description": "rowcall: review an agent's work with Approve / Change / Skip per item. Claude reads your decisions back."
+  "description": "nodback: review an agent's work with Approve / Change / Skip per item. Claude reads your decisions back."
 }
