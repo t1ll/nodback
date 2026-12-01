@@ -4,5 +4,6 @@
   "version": "0.1.0",
   "author": { "name": "Tillmann Felippi" },
   "homepage": "https://github.com/t1ll/nodback",
-  "license": "MIT"
+  "license": "MIT",
+  "icon": "./assets/icon-512.png"
 }
