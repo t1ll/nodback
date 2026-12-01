@@ -1,13 +1,14 @@
 ---
 name: tapback
-description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the taps back with ArtifactData and act on them. Runs only when the user types /tapback.
+description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, UI changes with screenshots or live mocks, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the taps back with ArtifactData and act on them. Run it when the user types /tapback or asks for a review page. On your own, only offer it, in one sentence, when ten or more items need their decision and they said they will review later or away from the terminal; never publish a page they did not ask for.
 argument-hint: '<what to review, e.g. the audit findings>'
-disable-model-invocation: true
 ---
 
 # tapback
 
-The user typed `/tapback $ARGUMENTS`. Build a review page for that. If the arguments are empty, use the list of items that most recently needed their decision in this conversation, and say which list you picked.
+**If the user typed `/tapback` or asked for a review page:** build it. `$ARGUMENTS` says what to review; if it is empty, use the list that most recently needed their decision in this conversation and say which list you picked.
+
+**If you loaded this skill yourself:** don't publish anything. Offer it in one sentence ("Want a tapback page for these 14 findings?") and continue only on a yes. Offer only when ten or more items each need a decision and the user said they'll review later, on their phone or away from the terminal. A page lands in their claude.ai account and costs their time, so it must never come as a surprise.
 
 You publish a page with one row per item. The user decides each row on any device, whenever they like. Every tap lands in the artifact's database, and you read it with one tool call. Nobody copies answers back into chat, and you never have to guess which "#14" they meant.
 
@@ -27,17 +28,35 @@ One row is one thing the user can approve on its own. Split bundles, because a r
 - `body` says what happens on Approve. The user approves what the row says, so check every fact in it first.
 - `before` / `after` render as a diff. Use them for copy, config and anything with an old and a new version.
 - `group` puts rows under a heading. Order rows by importance or by where they appear.
+- For UI work, add pictures or a live mock (next section).
 - Everything is plain text; the page escapes it. Keep a page under about 60 rows; split bigger reviews by area.
+
+### UI changes: screenshots, before/after, live mocks
+
+Polish rounds are where this pays off most: each changed element gets its own row, approved or sent back with a note.
+
+```json
+{"id": "u01", "title": "New flat header", "body": "What changed and why.",
+ "before_img": "shots/header-before.png", "after_img": "shots/header-after.png"}
+{"id": "u02", "title": "Menu drawer on phones",
+ "images": [{"src": "shots/menu-closed.png", "label": "closed"}, {"src": "shots/menu-open.png", "label": "open"}]}
+{"id": "u03", "title": "Try the header", "mock": "mocks/header.html", "mock_height": 320}
+```
+
+- `before_img` + `after_img` render as a slider the user drags to compare. Shoot both at the same size and scroll position, or the slider is useless.
+- `images` render as a strip of screenshots; each one opens full size on tap. Shoot desktop and phone width for anything responsive.
+- `mock` embeds your own standalone HTML file so the user can click and hover the real thing, with a full-screen button. It has to be a self-contained page (inline CSS and JS; Google Fonts are fine). Other websites can't be embedded.
+- Paths are relative to `rows.json`. Keep images under about 1 MB each (PNG, JPEG or WebP). Use Playwright or the project's own screenshot tooling, crop to the element, and don't include real user data.
 
 ## 2. Fill the template and publish
 
-Write `{"title", "intro", "rows"}` to a JSON file, then run the bundled script. It checks the ids, escapes the inline JSON and sets the page title:
+Write `{"title", "intro", "rows"}` to a JSON file, then run the bundled script. It checks the ids and image paths, escapes the inline JSON, sets the page title, and prints the `files` map for any screenshots and mocks:
 
 ```bash
 python3 <skill-dir>/scripts/fill.py rows.json review.html
 ```
 
-Publish `review.html` with the Artifact tool: `capabilities: {"db": {}, "comments": {}}`, a short title (`intro` can explain), icon `checklist`. Then run one `ArtifactData list` on `decisions` to confirm the store answers; empty is expected. Don't seed decisions yourself: a pre-filled row reads as the user's choice.
+Publish `review.html` with the Artifact tool: `capabilities: {"db": {}, "comments": {}}`, a short title (`intro` can explain), icon `checklist`, and the printed `files` map if there is one. Then run one `ArtifactData list` on `decisions` to confirm the store answers; empty is expected. Don't seed decisions yourself: a pre-filled row reads as the user's choice.
 
 Give the user the link, one line on what the buttons mean (Approve: you apply it as written), and that Finish tells you they are done. Change the template only when the task needs a different row type; its layout and save logic are tested.
 
@@ -80,6 +99,6 @@ Republish the same artifact; decisions survive republishing. Before you do, dele
 
 ## Limits worth knowing
 
-- Publishing needs a Claude Code session signed in to claude.ai with the Artifact tool available. Print mode (`claude -p`) and sessions on an API key don't have it. If the tool is missing or the publish is refused, say so and fall back to a Markdown checklist in the repo.
+- Publishing needs Claude Code (CLI or desktop app) signed in with a claude.ai account. Artifacts are off by default in print mode (`claude -p`) and the Agent SDK, and unavailable with an API key or on Bedrock, Vertex or Foundry. If the Artifact tool is missing or the publish is refused, say so and fall back to a Markdown checklist in the repo.
 - The page is private until the user shares it. Anyone who can edit it writes into the same decision store, so mention that before they share it with a team.
 - If `db` is unavailable (signed out, unusual viewer), the page keeps decisions in the browser and says so. Ask the user to open it signed in, or to paste the decisions.
