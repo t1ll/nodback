@@ -265,7 +265,7 @@ const st=(t,ok)=>{$("status-t").textContent=t;$("status").classList.toggle("live
     db.collection("decisions").onSnapshot(snap=>{
       const cached=snap.metadata&&snap.metadata.fromCache;if(!cached){live=true;clearTimeout(t)}const remote=docs(snap),act=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.note;
       for(const id in remote){if(id!==act&&!PEND[id]&&(!D[id]||(remote[id].at||0)>=(D[id].at||0)))D[id]=remote[id]}
-      keep();if(!cached){st("live · every tap saves for Claude",true);Object.keys(PEND).forEach(push)}if(!act)render();else bar();
+      keep();if(!cached){st("live · every decision saves for Claude",true);Object.keys(PEND).forEach(push)}if(!act)render();else bar();
     },err=>{clearTimeout(t);st("connection error · decisions stay in this browser")});
     db.collection("replies").onSnapshot(snap=>{REPLY=docs(snap);const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.note))render()},()=>{});
   }catch(e){clearTimeout(t);st("not connected")}

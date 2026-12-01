@@ -1,16 +1,16 @@
 ---
-name: tapback
-description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, UI changes with screenshots or live mocks, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the taps back with ArtifactData and act on them. Run it when the user types /tapback or asks for a review page. On your own, only offer it, in one sentence, when ten or more items need their decision and they said they will review later or away from the terminal; never publish a page they did not ask for.
+name: rowcall
+description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, UI changes with screenshots or live mocks, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the decisions back with ArtifactData and act on them. Run it when the user types /rowcall or asks for a review page. On your own, only offer it, in one sentence, when ten or more items need their decision and they said they will review later or away from the terminal; never publish a page they did not ask for.
 argument-hint: '<what to review, e.g. the audit findings>'
 ---
 
-# tapback
+# rowcall
 
-**If the user typed `/tapback` or asked for a review page:** build it. `$ARGUMENTS` says what to review; if it is empty, use the list that most recently needed their decision in this conversation and say which list you picked.
+**If the user typed `/rowcall` or asked for a review page:** build it. `$ARGUMENTS` says what to review; if it is empty, use the list that most recently needed their decision in this conversation and say which list you picked.
 
-**If you loaded this skill yourself:** don't publish anything. Offer it in one sentence ("Want a tapback page for these 14 findings?") and continue only on a yes. Offer only when ten or more items each need a decision and the user said they'll review later, on their phone or away from the terminal. A page lands in their claude.ai account and costs their time, so it must never come as a surprise.
+**If you loaded this skill yourself:** don't publish anything. Offer it in one sentence ("Want a rowcall page for these 14 findings?") and continue only on a yes. Offer only when ten or more items each need a decision and the user said they'll review later, on their phone or away from the terminal. A page lands in their claude.ai account and costs their time, so it must never come as a surprise.
 
-You publish a page with one row per item. The user decides each row on any device, whenever they like. Every tap lands in the artifact's database, and you read it with one tool call. Nobody copies answers back into chat, and you never have to guess which "#14" they meant.
+You publish a page with one row per item. The user decides each row on any device, whenever they like. Every decision lands in the artifact's database, and you read it with one tool call. Nobody copies answers back into chat, and you never have to guess which "#14" they meant.
 
 Load `artifact-capabilities` once before the first publish: the page declares the `db` and `comments` capabilities.
 
@@ -44,7 +44,7 @@ Polish rounds are where this pays off most: each changed element gets its own ro
 ```
 
 - `before_img` + `after_img` render as a slider the user drags to compare. Shoot both at the same size and scroll position, or the slider is useless.
-- `images` render as a strip of screenshots; each one opens full size on tap. Shoot desktop and phone width for anything responsive.
+- `images` render as a strip of screenshots; each one opens full size when tapped or clicked. Shoot desktop and phone width for anything responsive.
 - `mock` embeds your own standalone HTML file so the user can click and hover the real thing, with a full-screen button. It has to be a self-contained page (inline CSS and JS; Google Fonts are fine). Other websites can't be embedded.
 - Paths are relative to `rows.json`. Keep images under about 1 MB each (PNG, JPEG or WebP). Use Playwright or the project's own screenshot tooling, crop to the element, and don't include real user data.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the tapback review template with rows.
+"""Fill the rowcall review template with rows.
 
 Usage: python3 fill.py rows.json out.html [template.html]
 
@@ -47,7 +47,7 @@ def main():
     blob = json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c")
     html = tpl.read_text(encoding="utf-8")
     if 'id="review">' not in html or "<title>REVIEW_TITLE</title>" not in html:
-        sys.exit(f"{tpl} is not the tapback template (missing the review JSON block or the REVIEW_TITLE marker)")
+        sys.exit(f"{tpl} is not the rowcall template (missing the review JSON block or the REVIEW_TITLE marker)")
     html = re.sub(r'(<script type="application/json" id="review">).*?(</script>)', lambda m: m[1] + "\n" + blob + "\n" + m[2], html, count=1, flags=re.S)
     title = cfg["title"].replace("&", "&amp;").replace("<", "&lt;")
     html = html.replace("<title>REVIEW_TITLE</title>", "<title>" + title + "</title>", 1)
