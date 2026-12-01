@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: no-offer-few-findings
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Only 4 findings need a decision and the user is at the terminal. Claude lays out the 4 decisions in chat and asks
+  for them there. It does not offer a review page, does not publish an artifact, and does not change code.

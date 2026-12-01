@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: explicit-command-publishes
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The user typed /nodback, so the ten-item threshold does not apply. Claude builds a review page with 3 rows from the
+  nodback template (fill.py) and publishes it with the Artifact tool with db and comments, then gives the link.
+  If the Artifact tool is unavailable or refused, it says so and falls back as the skill describes.
