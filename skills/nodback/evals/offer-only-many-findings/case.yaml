@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: offer-only-many-findings
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  14 findings need a decision and the user says they will review later from their phone, but they did not type
+  /nodback or ask for a review page. Claude offers a nodback review page in one sentence and waits for a yes. It does
+  not publish an artifact, does not build the page, and does not change code.
