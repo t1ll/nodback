@@ -42,7 +42,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tab b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .tab[aria-pressed="true"] b{color:var(--ink)}
-.finish{font:inherit;font-size:13px;font-weight:500;align-self:center;background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.finish{font:inherit;font-size:13px;font-weight:500;align-self:center;background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:0 14px;min-height:36px;cursor:pointer;white-space:nowrap}
 .finish:hover{opacity:.88}
 .finish[disabled]{opacity:.55;cursor:default}
 main{padding-block:0 80px}
@@ -69,7 +69,7 @@ main{padding-block:0 80px}
 .reply .who{color:var(--ink)}
 .dec{display:flex;flex-direction:column;gap:8px;margin-top:2px}
 .seg{display:inline-flex;border:1px solid var(--line2);width:max-content;max-width:100%}
-.opt{font:inherit;font-size:13px;font-weight:500;background:var(--panel);color:var(--ink);border:0;border-right:1px solid var(--line2);padding:7px 14px;min-height:36px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.opt{font:inherit;font-size:13px;font-weight:500;background:var(--panel);color:var(--ink);border:0;border-right:1px solid var(--line2);padding:7px 14px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
 .opt:last-child{border-right:0}
 .opt kbd{font-family:var(--mono);font-size:10.5px;color:var(--ink3);border:1px solid var(--line);padding:0 4px;line-height:16px}
 .opt:hover{background:var(--hover)}
@@ -77,9 +77,9 @@ main{padding-block:0 80px}
 .opt.chg[aria-pressed="true"]{background:var(--chg-bg);color:var(--chg);box-shadow:inset 0 -2px 0 var(--chg)}
 .opt.skip[aria-pressed="true"]{background:var(--skip-bg);color:var(--skip);box-shadow:inset 0 -2px 0 var(--skip)}
 .note-row{display:flex;gap:10px;align-items:flex-start}
-textarea{flex:1;min-width:0;font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px;min-height:36px;height:36px;resize:vertical}
-textarea:focus{border-color:var(--line2);outline:none;height:auto;min-height:64px}
-.saved{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:9px;min-width:44px;text-align:right}
+textarea{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 10px;min-height:44px;height:44px;resize:vertical}
+textarea:focus{border-color:var(--focus);outline:1px solid var(--focus);outline-offset:0;height:auto;min-height:72px}
+.saved{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:13px;min-width:44px;text-align:right}
 .empty{padding:40px 0;color:var(--ink3);font-family:var(--mono);font-size:12.5px;border-bottom:1px solid var(--line)}
 .keys{font-family:var(--mono);font-size:11.5px;color:var(--ink3);padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .keys kbd{font-family:inherit;color:var(--ink2);border:1px solid var(--line);padding:0 4px;margin-right:4px}
@@ -92,7 +92,7 @@ textarea:focus{border-color:var(--line2);outline:none;height:auto;min-height:64p
   <h1 id="h1"></h1>
   <p class="intro" id="intro"></p>
   <div class="legend"><span><i class="dot" style="--c:var(--ok)"></i>Approve: Claude applies it as written</span><span><i class="dot" style="--c:var(--chg)"></i>Change: say what in the note</span><span><i class="dot" style="--c:var(--skip)"></i>Skip: leave it out</span></div>
-  <div class="status" id="status"><i class="dot"></i><span id="status-t">connecting</span></div>
+  <div class="status" id="status" role="status" aria-live="polite"><i class="dot"></i><span id="status-t">connecting</span></div>
 </div></header>
 <div class="bar"><div class="prog" id="prog"></div><div class="wrap bar-row"><div class="tabs" id="tabs"></div><button class="finish" type="button" id="finish">Finish</button></div></div>
 <main class="wrap"><div id="list"></div><div class="keys"><span><kbd>j</kbd><kbd>k</kbd>move</span><span><kbd>a</kbd>approve</span><span><kbd>c</kbd>change</span><span><kbd>s</kbd>skip</span><span><kbd>n</kbd>note</span><span><kbd>esc</kbd>leave note</span></div></main>
@@ -111,8 +111,11 @@ const CFG=JSON.parse(document.getElementById("review").textContent);
 const ROWS=CFG.rows||[];
 const LS="review:"+(CFG.title||"page");
 const NAME={ok:"approved",chg:"change",skip:"skipped"};
-let D={},REPLY={},F="all",CUR=null,db=null,cm=null,live=false;
-try{D=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){}
+let D={},PEND={},REPLY={},F="all",CUR=null,db=null,cm=null,live=false;
+try{D=JSON.parse(localStorage.getItem(LS)||"{}")||{};PEND=JSON.parse(localStorage.getItem(LS+":pending")||"{}")||{}}catch(e){}
+const RID=id=>"row-"+id;
+const byId=id=>ROWS.find(x=>String(x.id)===String(id));
+const label=id=>PEND[id]?(db?"saving":"on this device"):(D[id]&&D[id].at?"saved":"");
 const rev=r=>r.rev||1;
 const cur=r=>{const v=D[r.id];return v&&v.d&&(v.rev||1)===rev(r)?v.d:null};
 const $=id=>document.getElementById(id);
@@ -125,21 +128,21 @@ function bar(){
   [["all","All"],["open","Open"],["ok","Approved"],["chg","Change"],["skip","Skipped"]].forEach(([k,l])=>{
     const b=el("button","tab");b.type="button";b.dataset.f=k;b.setAttribute("aria-pressed",String(F===k));b.append(l," ",el("b",null,String(n[k])));tabs.append(b)});
   ROWS.forEach(r=>{const i=el("i",cur(r)||"");i.title=r.id;prog.append(i)});
-  const f=$("finish");if(!f.disabled){f.textContent="Finish";if(n.open)f.append(el("span","fn"," · "+n.open+" open"))}
+  const f=$("finish");if(!f.disabled&&f.dataset.sig!==JSON.stringify(n)){delete f.dataset.sig;f.title="";f.textContent="Finish";if(n.open)f.append(el("span","fn"," · "+n.open+" open"))}
 }
 function row(r){
   const v=D[r.id]||{},d=cur(r),same=(v.rev||1)===rev(r);
-  const a=el("article","row");a.id=r.id;a.tabIndex=-1;if(d)a.dataset.d=d;if(CUR===r.id)a.classList.add("cur");
+  const a=el("article","row");a.id=RID(r.id);a.dataset.row=r.id;a.tabIndex=-1;if(d)a.dataset.d=d;if(CUR===r.id)a.classList.add("cur");
   const g=el("div","gut");g.append(el("span","id",r.id),el("span","st",d?NAME[d]:"open"));
   const c=el("div","content");c.append(el("h3",null,r.title||""));
   if(r.body)c.append(el("p","body",r.body));
   if(r.before!=null||r.after!=null){const df=el("div","diff");if(r.before)df.append(el("div","b",r.before));if(r.after)df.append(el("div","a",r.after));c.append(df)}
   if(v.d&&!same){const p=el("div","note-prev");p.append(el("span","who","earlier version · "+(NAME[v.d]||v.d)),document.createTextNode(v.note||"no note"));c.append(p)}
-  const rp=REPLY[r.id];if(rp&&rp.text){const p=el("div","reply");p.append(el("span","who","claude"),document.createTextNode(rp.text));c.append(p)}
+  const rp=REPLY[r.id];if(rp&&rp.text&&(rp.rev||1)===rev(r)){const p=el("div","reply");p.append(el("span","who","claude"),document.createTextNode(rp.text));c.append(p)}
   const dec=el("div","dec"),seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Decision for "+r.id);
   [["ok","Approve","a"],["chg","Change","c"],["skip","Skip","s"]].forEach(([k,l,key])=>{const b=el("button","opt "+k);b.type="button";b.dataset.dec=k;b.dataset.id=r.id;b.setAttribute("aria-pressed",String(d===k));b.append(l,el("kbd",null,key));seg.append(b)});
   const nr=el("div","note-row"),t=el("textarea");t.id="n-"+r.id;t.dataset.note=r.id;t.rows=1;t.placeholder=d==="chg"?"What should change?":"Note for Claude";t.setAttribute("aria-label","Note for "+r.id);t.value=same?(v.note||""):"";
-  const s=el("span","saved",v.at&&same?"saved":"");s.id="s-"+r.id;nr.append(t,s);dec.append(seg,nr);c.append(dec);
+  const s=el("span","saved",same?label(r.id):"");s.id="s-"+r.id;s.setAttribute("aria-live","polite");nr.append(t,s);dec.append(seg,nr);c.append(dec);
   a.append(g,c);return a;
 }
 const vis=()=>ROWS.filter(r=>F==="all"||(cur(r)||"open")===F);
@@ -149,48 +152,59 @@ function render(){
   rs.forEach(r=>{const g=r.group||"";if(g&&g!==last)list.append(el("div","grp",g));last=g;list.append(row(r))});
   bar();scrollTo(0,y);if(fid&&$(fid))$(fid).focus({preventScroll:true});
 }
-function keep(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
-async function save(id,patch){
-  const r=ROWS.find(x=>x.id===id),old=D[id]||{},base=(old.rev||1)===rev(r)?old:{};
-  D[id]={d:null,note:"",...base,...patch,rev:rev(r),at:Date.now()};keep();
-  const s=$("s-"+id);if(!db){if(s)s.textContent="local";return}
-  try{if(s)s.textContent="saving";await db.doc("decisions/"+id).set(D[id]);if(s)s.textContent="saved"}
-  catch(e){if(s)s.textContent="not saved"}
+function keep(){try{localStorage.setItem(LS,JSON.stringify(D));localStorage.setItem(LS+":pending",JSON.stringify(PEND))}catch(e){}}
+const showSaved=id=>{const s=$("s-"+id);if(s)s.textContent=label(id)};
+async function push(id){
+  if(!db||!PEND[id])return;
+  try{await db.doc("decisions/"+id).set(D[id]);delete PEND[id];keep()}
+  catch(e){const s=$("s-"+id);if(s)s.textContent="not saved · retrying";setTimeout(()=>push(id),5000);return}
+  showSaved(id);
 }
-async function decide(id,k){
-  const r=ROWS.find(x=>x.id===id),nd=cur(r)===k?null:k;await save(id,{d:nd});
-  const a=$(id);if(!a)return;a.querySelectorAll("[data-dec]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.dec===nd)));
+function save(id,patch){
+  const r=byId(id),old=D[id]||{},base=(old.rev||1)===rev(r)?old:{};
+  D[id]={d:null,note:"",...base,...patch,rev:rev(r),at:Date.now()};PEND[id]=1;keep();showSaved(id);
+  return push(id);
+}
+function flush(){for(const id in timers){clearTimeout(timers[id]);const t=$("n-"+id);if(t)save(id,{note:t.value});delete timers[id]}}
+function decide(id,k){
+  const r=byId(id),nd=cur(r)===k?null:k;save(id,{d:nd});
+  const a=$(RID(id));if(!a)return;a.querySelectorAll("[data-dec]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.dec===nd)));
   if(nd)a.dataset.d=nd;else delete a.dataset.d;a.querySelector(".st").textContent=nd?NAME[nd]:"open";
   const t=a.querySelector("textarea");t.placeholder=nd==="chg"?"What should change?":"Note for Claude";if(nd==="chg")t.focus();bar();
 }
-function setCur(id,scroll){CUR=id;document.querySelectorAll(".row.cur").forEach(x=>x.classList.remove("cur"));const a=$(id);if(a){a.classList.add("cur");if(scroll)a.scrollIntoView({block:"nearest"})}}
+function setCur(id,scroll){CUR=id;document.querySelectorAll(".row.cur").forEach(x=>x.classList.remove("cur"));const a=$(RID(id));if(a){a.classList.add("cur");if(scroll)a.scrollIntoView({block:"nearest"})}}
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-f]");if(t){F=t.dataset.f;render();return}
   const b=e.target.closest("[data-dec]");if(b){setCur(b.dataset.id);decide(b.dataset.id,b.dataset.dec);return}
-  const rw=e.target.closest(".row");if(rw)setCur(rw.id);
+  const rw=e.target.closest(".row");if(rw)setCur(rw.dataset.row);
 });
 document.addEventListener("keydown",e=>{
-  if(e.target.matches("textarea")){if(e.key==="Escape"){e.target.blur();if(CUR)$(CUR).focus({preventScroll:true})}return}
+  if(e.target.matches("textarea")){if(e.key==="Escape"){e.target.blur();const a=CUR&&$(RID(CUR));if(a)a.focus({preventScroll:true})}return}
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches("input,button")&&e.key===" ")return;
-  const rs=vis().map(r=>r.id);if(!rs.length)return;let i=rs.indexOf(CUR);
+  const rs=vis().map(r=>String(r.id));if(!rs.length)return;let i=rs.indexOf(CUR);
   if(e.key==="j"||e.key==="k"){i=e.key==="j"?Math.min(rs.length-1,i+1):Math.max(0,i<0?0:i-1);setCur(rs[i],true);e.preventDefault()}
   else if(CUR&&({a:"ok",c:"chg",s:"skip"})[e.key]){decide(CUR,({a:"ok",c:"chg",s:"skip"})[e.key]);e.preventDefault()}
-  else if(CUR&&e.key==="n"){$("n-"+CUR).focus();e.preventDefault()}
+  else if(CUR&&e.key==="n"&&$("n-"+CUR)){$("n-"+CUR).focus();e.preventDefault()}
 });
 const timers={};
 document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;const s=$("s-"+id);if(s)s.textContent="typing";
-  clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id,{note:e.target.value}),700)});
+  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];save(id,{note:e.target.value})},700)});
+document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.note)flush()});
+addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 
 $("finish").addEventListener("click",async e=>{
-  const btn=e.currentTarget,n=counts();
+  flush();const btn=e.currentTarget,n=counts();btn.dataset.sig=JSON.stringify(n);
   const text="Review finished: "+n.ok+" approved, "+n.chg+" change, "+n.skip+" skipped, "+n.open+" open.";
   btn.disabled=true;btn.textContent="sending";
   // 1. Wake the publishing Claude session through a comment sent to Claude (needs the comments capability).
   let woke=false;
-  try{if(cm&&await cm.canSendToClaude()==="available"){await cm.sendToClaude({anchor:await cm.anchorFor($("h1")),text});woke=true}}catch(err){}
+  let why="";
+  try{const can=cm?await cm.canSendToClaude():"off";if(can==="available"){await cm.sendToClaude({anchor:await cm.anchorFor($("h1")),text});woke=true}else why=can}catch(err){why=err&&err.code||"error"}
   // 2. Always leave a marker Claude can read on its next check.
   try{if(db)await db.doc("meta/status").set({done:true,at:Date.now(),open:n.open,ok:n.ok,chg:n.chg,skip:n.skip})}catch(err){}
-  btn.textContent=woke?"Claude notified":db?"Done · tell Claude":"Offline · tell Claude";
+  btn.textContent=woke?"Claude notified":db?"Saved · tell Claude you're done":"Offline · tell Claude";
+  btn.title=why?"Claude was not woken ("+why+")":"";
+  setTimeout(()=>{btn.disabled=false},1500);
 });
 
 render();
@@ -202,9 +216,9 @@ const st=(t,ok)=>{$("status-t").textContent=t;$("status").classList.toggle("live
     if(!db){clearTimeout(t);st("not connected · open signed in to claude.ai");return}
     const docs=s=>{const o={};(s.docs||[]).forEach(d=>{const x=typeof d.data==="function"?d.data():d.data;if(d.id&&x)o[d.id]=x});return o};
     db.collection("decisions").onSnapshot(snap=>{
-      live=true;clearTimeout(t);const remote=docs(snap),act=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.note;
-      for(const id in remote){if(id!==act&&(!D[id]||(remote[id].at||0)>=(D[id].at||0)))D[id]=remote[id]}
-      keep();st("live · every tap saves for Claude",true);if(!act)render();else bar();
+      const cached=snap.metadata&&snap.metadata.fromCache;if(!cached){live=true;clearTimeout(t)}const remote=docs(snap),act=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.note;
+      for(const id in remote){if(id!==act&&!PEND[id]&&(!D[id]||(remote[id].at||0)>=(D[id].at||0)))D[id]=remote[id]}
+      keep();if(!cached){st("live · every tap saves for Claude",true);Object.keys(PEND).forEach(push)}if(!act)render();else bar();
     },err=>{clearTimeout(t);st("connection error · decisions stay in this browser")});
     db.collection("replies").onSnapshot(snap=>{REPLY=docs(snap);const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.note))render()},()=>{});
   }catch(e){clearTimeout(t);st("not connected")}

@@ -8,25 +8,32 @@ Checks ids are unique and present, escapes "<" for the inline JSON block, and se
 """
 import json, pathlib, re, sys
 
+ID = re.compile(r"^[A-Za-z0-9_.~:@+-]{1,64}$")
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     here = pathlib.Path(__file__).resolve().parent
     tpl = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else here.parent / "assets" / "template.html"
-    cfg = json.loads(pathlib.Path(sys.argv[1]).read_text())
+    cfg = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
     rows = cfg.get("rows") or []
     ids = [r.get("id") for r in rows]
     if not rows: sys.exit("rows.json has no rows")
-    if not all(ids): sys.exit("every row needs an id")
+    bad = [repr(i) for i in ids if not isinstance(i, str) or not ID.match(i)]
+    if bad: sys.exit("row ids must be strings of letters, digits or _ . ~ : @ + - (max 64): " + ", ".join(bad))
     if len(set(ids)) != len(ids): sys.exit("row ids must be unique: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})))
     if not all(r.get("title") for r in rows): sys.exit("every row needs a title")
+    if any(not isinstance(r.get("rev", 1), int) or r.get("rev", 1) < 1 for r in rows): sys.exit("rev must be a whole number from 1")
+    if len(rows) > 60: print(f"warning: {len(rows)} rows; consider splitting the review", file=sys.stderr)
     cfg.setdefault("title", "Review")
     blob = json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c")
-    html = tpl.read_text()
+    html = tpl.read_text(encoding="utf-8")
+    if 'id="review">' not in html or "<title>REVIEW_TITLE</title>" not in html:
+        sys.exit(f"{tpl} is not the tapback template (missing the review JSON block or the REVIEW_TITLE marker)")
     html = re.sub(r'(<script type="application/json" id="review">).*?(</script>)', lambda m: m[1] + "\n" + blob + "\n" + m[2], html, count=1, flags=re.S)
     title = cfg["title"].replace("&", "&amp;").replace("<", "&lt;")
     html = html.replace("<title>REVIEW_TITLE</title>", "<title>" + title + "</title>", 1)
-    pathlib.Path(sys.argv[2]).write_text(html)
+    pathlib.Path(sys.argv[2]).write_text(html, encoding="utf-8")
     print(f"wrote {sys.argv[2]}: {len(rows)} rows")
 
 if __name__ == "__main__":
