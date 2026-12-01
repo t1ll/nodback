@@ -1,9 +1,13 @@
 ---
 name: tapback
-description: Get the user's decisions on a list of items through a claude.ai Artifact review page (Approve / Change / Skip plus a note per row) instead of chat, then read their taps back with ArtifactData and act on them. Use it when about six or more items each need a yes, no or tweak (audit or code-review findings, copy edits, before/after text, checklist items, plan steps, migration choices, suggested fixes), or for any such list the user will review away from the terminal, on their phone or later, even if they don't ask for a page. Also use it when they say "make me a review page", "let me approve these", "tapback", "decision page" or "I'll go through them later". For one question or a few quick items while they are at the terminal, ask in chat instead.
+description: Turn a list of items that need the user's decision (findings, copy edits, before/after text, checklist items, plan steps) into a claude.ai Artifact review page with Approve / Change / Skip and a note per row, then read the taps back with ArtifactData and act on them. Runs only when the user types /tapback.
+argument-hint: '<what to review, e.g. the audit findings>'
+disable-model-invocation: true
 ---
 
 # tapback
+
+The user typed `/tapback $ARGUMENTS`. Build a review page for that. If the arguments are empty, use the list of items that most recently needed their decision in this conversation, and say which list you picked.
 
 You publish a page with one row per item. The user decides each row on any device, whenever they like. Every tap lands in the artifact's database, and you read it with one tool call. Nobody copies answers back into chat, and you never have to guess which "#14" they meant.
 
