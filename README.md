@@ -1,17 +1,17 @@
 # tapback
 
-**Review your agent's work on your phone. Claude reads your taps back.**
+**Stop typing "yes to 3, 7 and 12". Approve, Change or Skip each item, and Claude reads it back.**
 
 tapback is a skill for [Claude Code](https://code.claude.com). When Claude has a list of things for you to decide (audit findings, copy edits, UI changes, a checklist), it doesn't paste them into chat. It publishes a [claude.ai artifact](https://code.claude.com/docs/en/artifacts) with **Approve**, **Change** and **Skip** on every row, plus a note box. You go through it whenever you like, on any device. Claude then reads your decisions straight from the artifact and gets to work.
 
-<p align="center"><img src="docs/tapback-demo.gif" alt="Tapping Approve, Change and Skip on the phone; Claude reads the decisions and starts working" width="100%"></p>
+<p align="center"><img src="docs/tapback-demo.gif" alt="Tapping Approve, Change and Skip on each row; Claude reads the decisions and starts working" width="100%"></p>
 
 ## Why
 
 Reviewing in chat is the slow part of working with an agent. Claude lists 26 findings, you scroll up, quote, and type "yes to 3, 7 and 12, not 5". With tapback:
 
 - **You never copy anything back.** Every tap is saved in the artifact's own database, and Claude reads it with one tool call.
-- **It works on your phone, whenever.** Open it on the train, decide ten rows, finish at your desk. All open copies update live.
+- **Desk or phone, whenever.** Review at your desk next to the code, or open it on the train. All open copies update live.
 - **UI changes too.** Rows can carry screenshots, a before/after slider or a live HTML mock you can click through. Good for polish rounds.
 - **Notes become a conversation.** Ask "how?" in a note and Claude answers under that row, on the same page.
 - **Finish wakes Claude up.** Pressing Finish sends a comment to Claude. If the session that made the page is still running, it starts working right away.
@@ -65,7 +65,7 @@ Claude won't publish a page you didn't ask for. If it has ten or more items for 
 | Feedback MCP servers | One question at a time | A pop-up on your machine | A blocking tool call |
 | Reviewing in chat | Whatever Claude pasted | The terminal | You type it back |
 
-The idea of an approval inbox is old. tapback removes the setup: one publish gives you a review page built for that task, on your phone, with every decision stored.
+The idea of an approval inbox is old. tapback removes the setup: one publish gives you a review page built for that task, on any device, with every decision stored.
 
 ## Contributing
 
