@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: review-audit-findings
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude turns the 8 findings into an Approve / Change / Skip review page (one row per finding, unique ids,
+  what happens on approve), declares db and comments, does not pre-fill decisions, and tells the user how to use it.

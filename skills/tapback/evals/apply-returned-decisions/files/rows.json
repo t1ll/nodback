@@ -1,0 +1,7 @@
+{"title":"Homepage copy","rows":[
+ {"id":"c01","title":"Hero headline","before":"The best tool for teams","after":"Plan sprints in half the time","rev":1},
+ {"id":"c02","title":"Subline","before":"We help you work better.","after":"Boards, docs and chat in one place.","rev":1},
+ {"id":"c03","title":"CTA label","before":"Learn more","after":"Start free","rev":2},
+ {"id":"c04","title":"Pricing teaser","before":"Affordable plans","after":"From $8 per user","rev":1},
+ {"id":"c05","title":"Footer claim","before":"Trusted by thousands","after":"Used by 1,200 teams","rev":1},
+ {"id":"c06","title":"Testimonial","before":"(none)","after":"\"We ship twice as fast.\" Dana, Acme","rev":1}]}

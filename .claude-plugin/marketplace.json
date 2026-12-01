@@ -1,0 +1,14 @@
+{
+  "name": "tapback",
+  "owner": {
+    "name": "Tillmann Felippi"
+  },
+  "plugins": [
+    {
+      "name": "tapback",
+      "source": "./",
+      "description": "Review an agent's work on your phone with Approve / Change / Skip per item."
+    }
+  ],
+  "description": "tapback: review an agent's work on your phone with Approve / Change / Skip per item."
+}

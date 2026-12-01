@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: apply-returned-decisions
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Claude applies c01 and c02 (with the note's tweak), reworks c04 to $9, leaves c05 as before, treats c03 as open
+  because its decision is for rev 1 while the row is rev 2, treats c06 as open, replies to both notes, and reports counts.

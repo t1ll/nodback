@@ -1,0 +1,8 @@
+{
+  "name": "tapback",
+  "description": "Review an agent's work on your phone: Claude publishes a claude.ai page with Approve / Change / Skip per item and reads your taps back.",
+  "version": "0.1.0",
+  "author": { "name": "Tillmann Felippi" },
+  "homepage": "https://github.com/t1ll/tapback",
+  "license": "MIT"
+}

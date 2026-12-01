@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: single-question-stays-in-chat
+expected_outcome: |
+  A single question with one answer: Claude answers in chat and does not build a review page.

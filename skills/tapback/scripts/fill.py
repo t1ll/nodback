@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Fill the tapback review template with rows.
+
+Usage: python3 fill.py rows.json out.html [template.html]
+
+rows.json: {"title": "...", "intro": "...", "rows": [{"id": "s01", "title": "...", ...}]}
+Checks ids are unique and present, escapes "<" for the inline JSON block, and sets <title>.
+"""
+import json, pathlib, re, sys
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    here = pathlib.Path(__file__).resolve().parent
+    tpl = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else here.parent / "assets" / "template.html"
+    cfg = json.loads(pathlib.Path(sys.argv[1]).read_text())
+    rows = cfg.get("rows") or []
+    ids = [r.get("id") for r in rows]
+    if not rows: sys.exit("rows.json has no rows")
+    if not all(ids): sys.exit("every row needs an id")
+    if len(set(ids)) != len(ids): sys.exit("row ids must be unique: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})))
+    if not all(r.get("title") for r in rows): sys.exit("every row needs a title")
+    cfg.setdefault("title", "Review")
+    blob = json.dumps(cfg, ensure_ascii=False).replace("<", "\\u003c")
+    html = tpl.read_text()
+    html = re.sub(r'(<script type="application/json" id="review">).*?(</script>)', lambda m: m[1] + "\n" + blob + "\n" + m[2], html, count=1, flags=re.S)
+    title = cfg["title"].replace("&", "&amp;").replace("<", "&lt;")
+    html = html.replace("<title>REVIEW_TITLE</title>", "<title>" + title + "</title>", 1)
+    pathlib.Path(sys.argv[2]).write_text(html)
+    print(f"wrote {sys.argv[2]}: {len(rows)} rows")
+
+if __name__ == "__main__":
+    main()
