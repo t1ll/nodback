@@ -48,6 +48,7 @@ Leave `actions` out and every row gets **Approve** and **Skip**. Name your own w
 - `tone` colours the button and the progress bar: `go` green, `hold` amber, `stop` red, `mute` grey (dims the row, for skip-like answers), `plain` neutral. Blue belongs to Discuss.
 - Two to four buttons. On a phone four plus Discuss is the most that fits on one line; `fill.py` refuses more than six. `id` is lowercase and stable (decisions store it), `label` at most 24 characters.
 - A row can bring its own `actions`, replacing the page's for that row. Use it when the row is a choice between alternatives: one button per option, each option spelled out in its hint or the body.
+- What a button does belongs in its hint, not in the row body. Don't walk through "Keep: … Merge: … Close: …" in each body; the body says what the item is. If a button needs a row-specific detail (merge into which ticket), put it in the row: the body can name the target ("Duplicate of T-120"), or give that row its own `actions` with the exact hint.
 - **Discuss** is on every row; never add it to `actions`. It replaces the old Change button: "not final yet, answer this or show me a new version" (section 4). Only add a rework-style button when "redo it and don't show me again" is a real answer the user wants.
 
 ### UI changes: screenshots, before/after, live mocks

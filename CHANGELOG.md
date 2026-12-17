@@ -19,11 +19,11 @@ Buttons fit the question, and rows that need a conversation get one.
 - **The Change button is gone.** For a small tweak, approve and add a comment. To see it again first, use Discuss.
 - A decision now stores the button's id and label and the row version it was made on. Comments are stored in `messages/<row>~<id>` and new versions in `revisions/<row>`.
 - Row ids can no longer contain `~` (it separates message ids) and are at most 48 characters.
+- New demo GIF in the README showing custom buttons and a Discuss round.
 
 ### Compatibility
 
 - Notes and replies from 0.1.0 pages still show in the row's thread.
-- The demo GIF in the README still shows 0.1.0.
 
 ## 0.1.0 (2026-12-01)
 

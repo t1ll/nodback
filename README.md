@@ -6,7 +6,7 @@
 
 nodback is a skill for [Claude Code](https://code.claude.com). When Claude has a list of things for you to decide (audit findings, copy edits, UI changes, a checklist), it doesn't paste them into chat. It publishes a [claude.ai artifact](https://code.claude.com/docs/en/artifacts) with buttons on every row (**Approve** and **Skip**, or ones Claude names for the task, like Keep / Merge / Close), a **Discuss** button and a comment thread. You go through it whenever you like, on any device. Claude then reads your decisions straight from the artifact and gets to work.
 
-<p align="center"><img src="docs/nodback-demo.gif" alt="Claude publishes a review page; Approve, Change and Skip are clicked on the desktop, the rest is finished on a phone with every decision syncing live, then Claude reads the decisions back and ships what was approved" width="100%"></p>
+<p align="center"><img src="docs/nodback-demo.gif" alt="Claude publishes a review page with Ship, Later and Drop buttons. One row goes to Discuss and Claude answers in its thread with a new version, which gets shipped. The rest is finished on a phone with every decision syncing live, then Claude reads the decisions back and does what each button says" width="100%"></p>
 
 ## Why
 
