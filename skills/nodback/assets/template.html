@@ -1,47 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REVIEW_TITLE</title>
+<meta name="claude:search" content="A review list: each row is one item to decide with a tap, plus a Discuss button and a comment thread for talking it through with Claude. Decisions and comments save for Claude to read back and act on. Flat, hairline-ruled rows with a sticky progress bar and tabs, like a checklist or an approval inbox.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Flat review list: sticky bar (title, segmented progress, tabs, finish), rows split by hairlines, square controls, diff-style before/after. No radii, no shadows. Keyboard: j/k a/c/s n. */
+/* Flat review list: sticky bar (segmented progress, tabs, new replies, finish), rows split by hairlines, square controls, diff-style before/after, a comment thread per row. No radii, no shadows. Keyboard: j/k, 1-9, d, c. */
 :root{
   --bg:#fafafa;--panel:#ffffff;--hover:#f2f2f2;--ink:#0a0a0a;--ink2:#525252;--ink3:#707070;--line:#e4e4e4;--line2:#cfcfcf;
-  --ok:#15803d;--ok-bg:#ecf7ef;--chg:#b45309;--chg-bg:#fbf1e3;--skip:#737373;--skip-bg:#f0f0f0;
+  --ok:#15803d;--ok-bg:#ecf7ef;--chg:#b45309;--chg-bg:#fbf1e3;--skip:#737373;--skip-bg:#f0f0f0;--talk:#1d4ed8;--talk-bg:#eef3fd;
   --del:#b91c1c;--del-bg:#fdf0f0;--add:#15803d;--add-bg:#eff8f1;--focus:#2563eb;
   --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0a0a0a;--panel:#111111;--hover:#171717;--ink:#ededed;--ink2:#a3a3a3;--ink3:#808080;--line:#222222;--line2:#333333;
-  --ok:#4ade80;--ok-bg:#0f2417;--chg:#fbbf24;--chg-bg:#2a1f0a;--skip:#a3a3a3;--skip-bg:#1c1c1c;
+  --ok:#4ade80;--ok-bg:#0f2417;--chg:#fbbf24;--chg-bg:#2a1f0a;--skip:#a3a3a3;--skip-bg:#1c1c1c;--talk:#7aa7ff;--talk-bg:#0f1a2e;
   --del:#f87171;--del-bg:#2a1212;--add:#4ade80;--add-bg:#0f2417;--focus:#60a5fa;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a0a0a;--panel:#111111;--hover:#171717;--ink:#ededed;--ink2:#a3a3a3;--ink3:#808080;--line:#222222;--line2:#333333;
-  --ok:#4ade80;--ok-bg:#0f2417;--chg:#fbbf24;--chg-bg:#2a1f0a;--skip:#a3a3a3;--skip-bg:#1c1c1c;
+  --ok:#4ade80;--ok-bg:#0f2417;--chg:#fbbf24;--chg-bg:#2a1f0a;--skip:#a3a3a3;--skip-bg:#1c1c1c;--talk:#7aa7ff;--talk-bg:#0f1a2e;
   --del:#f87171;--del-bg:#2a1212;--add:#4ade80;--add-bg:#0f2417;--focus:#60a5fa;color-scheme:dark}
 *{box-sizing:border-box;border-radius:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :focus-visible{outline:1px solid var(--focus);outline-offset:1px}
-.mono{font-family:var(--mono)}
+/* Tones: an action's colour. talk is reserved for Discuss. */
+.t-go{--c:var(--ok);--cb:var(--ok-bg)} .t-hold{--c:var(--chg);--cb:var(--chg-bg)} .t-stop{--c:var(--del);--cb:var(--del-bg)}
+.t-mute{--c:var(--skip);--cb:var(--skip-bg)} .t-plain{--c:var(--ink);--cb:var(--hover)} .t-talk{--c:var(--talk);--cb:var(--talk-bg)}
 header{padding-block:36px 20px}
 .kicker{font-family:var(--mono);font-size:11.5px;color:var(--ink3);letter-spacing:.02em}
 h1{font-size:clamp(22px,4.4vw,30px);font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:10px 0 0;text-wrap:balance}
 .intro{color:var(--ink2);margin:10px 0 0;max-width:64ch;white-space:pre-line}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:16px;font-size:12.5px;color:var(--ink2)}
-.legend span{display:flex;gap:6px;align-items:center}
-.dot{width:7px;height:7px;display:inline-block;background:var(--c,var(--line2))}
+.legend span{display:flex;gap:6px;align-items:baseline}
+.legend b{font-weight:500;color:var(--ink)}
+.dot{width:7px;height:7px;flex:none;display:inline-block;background:var(--c,var(--line2));align-self:center}
 .status{font-family:var(--mono);font-size:11.5px;color:var(--ink3);margin-top:14px;display:flex;gap:8px;align-items:center}
 .status .dot{--c:var(--ink3)} .status.live .dot{--c:var(--ok)}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-block:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .prog{display:flex;height:3px;gap:1px;background:var(--bg)}
 .prog i{flex:1;background:var(--line)}
-.prog i.ok{background:var(--ok)} .prog i.chg{background:var(--chg)} .prog i.skip{background:var(--skip)}
+.prog i[class*="t-"]{background:var(--c)}
 .bar-row{display:flex;align-items:stretch;gap:12px;min-height:44px}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .tab{font:inherit;font-size:13px;color:var(--ink2);background:none;border:0;border-bottom:1px solid transparent;margin-bottom:-1px;padding:0 12px 0 0;margin-right:10px;cursor:pointer;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .tab b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .tab[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .tab[aria-pressed="true"] b{color:var(--ink)}
+.pill{font:inherit;font-family:var(--mono);font-size:11.5px;align-self:center;background:var(--talk-bg);color:var(--talk);border:1px solid var(--talk);padding:0 10px;min-height:30px;cursor:pointer;white-space:nowrap}
+.pill[hidden]{display:none}
 .finish{font:inherit;font-size:13px;font-weight:500;align-self:center;background:var(--ink);color:var(--bg);border:1px solid var(--ink);padding:0 14px;min-height:36px;cursor:pointer;white-space:nowrap}
 .finish:hover{opacity:.88}
 .finish[disabled]{opacity:.55;cursor:default}
@@ -49,13 +58,15 @@ main{padding-block:0 80px}
 .grp{font-family:var(--mono);font-size:11.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding:26px 0 8px;border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 14px;padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
 .row.cur{background:linear-gradient(var(--hover),var(--hover)) padding-box;box-shadow:-12px 0 0 var(--hover),12px 0 0 var(--hover)}
-.gut{display:flex;flex-direction:column;gap:8px;padding-top:2px}
-.gut .id{font-family:var(--mono);font-size:12px;color:var(--ink3)}
-.gut .st{font-family:var(--mono);font-size:11px;padding:1px 0;color:var(--c,var(--ink3))}
-.row[data-d="ok"] .st{--c:var(--ok)} .row[data-d="chg"] .st{--c:var(--chg)} .row[data-d="skip"] .st{--c:var(--skip)}
-.row[data-d="skip"] .content>:not(.dec){opacity:.55}
+.gut{display:flex;flex-direction:column;gap:6px;padding-top:2px;font-family:var(--mono);font-size:11px}
+.gut .id{font-size:12px;color:var(--ink3)}
+.gut .st{padding:1px 0;color:var(--c,var(--ink3))}
+.gut .ver{color:var(--ink3)}
+.gut .new{color:var(--talk)}
+.row.t-mute .sub,.row.t-mute .th{opacity:.55}
 .content{display:flex;flex-direction:column;gap:10px;min-width:0}
-.content h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;margin:0}
+.sub{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sub h3{font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35;margin:0}
 .body{margin:0;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
 .diff{border:1px solid var(--line);background:var(--panel)}
 .diff div{display:grid;grid-template-columns:22px minmax(0,1fr);padding:7px 10px 7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -87,73 +98,147 @@ main{padding-block:0 80px}
 .lb-body img{max-width:none;width:auto;max-height:none}
 .lb-body iframe{width:100%;height:100%;border:1px solid var(--line);background:#fff}
 .lb-x{font:inherit;font-size:13px;font-weight:500;background:var(--ink);color:var(--bg);border:0;padding:0 14px;min-height:36px;cursor:pointer}
-.note-prev,.reply{font-size:13.5px;border-left:1px solid var(--line2);padding:2px 0 2px 12px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
-.reply{border-left-color:var(--ink)}
+/* Thread: the reviewer's comments and Claude's answers, oldest first, with a marker where Claude posted a new version. */
+.th{display:flex;flex-direction:column;gap:8px}
+.th:empty{display:none}
+.msg,.prev{font-size:13.5px;border-left:1px solid var(--line2);padding:2px 0 2px 12px;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.claude{border-left-color:var(--talk);color:var(--ink)}
 .who{font-family:var(--mono);font-size:11.5px;color:var(--ink3);display:block;margin-bottom:2px}
-.reply .who{color:var(--ink)}
+.msg.claude .who{color:var(--talk)}
+.rev-mark{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.rev-mark::before,.rev-mark::after{content:"";height:1px;background:var(--line);flex:1}
+.rev-mark::before{flex:0 0 12px}
+.typing{font-family:var(--mono);font-size:11.5px;color:var(--talk);padding-left:13px}
+.typing::after{content:"…";display:inline-block;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 .dec{display:flex;flex-direction:column;gap:8px;margin-top:2px}
-.seg{display:inline-flex;border:1px solid var(--line2);width:max-content;max-width:100%}
-.opt{font:inherit;font-size:13px;font-weight:500;background:var(--panel);color:var(--ink);border:0;border-right:1px solid var(--line2);padding:7px 14px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
-.opt:last-child{border-right:0}
+.decrow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.seg{display:inline-flex;gap:1px;background:var(--line2);border:1px solid var(--line2);max-width:100%}
+.opt{font:inherit;font-size:13px;font-weight:500;background:var(--panel);color:var(--ink);border:0;padding:7px 14px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
 .opt kbd{font-family:var(--mono);font-size:10.5px;color:var(--ink3);border:1px solid var(--line);padding:0 4px;line-height:16px}
 .opt:hover{background:var(--hover)}
-.opt.ok[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 -2px 0 var(--ok)}
-.opt.chg[aria-pressed="true"]{background:var(--chg-bg);color:var(--chg);box-shadow:inset 0 -2px 0 var(--chg)}
-.opt.skip[aria-pressed="true"]{background:var(--skip-bg);color:var(--skip);box-shadow:inset 0 -2px 0 var(--skip)}
-.note-row{display:flex;gap:10px;align-items:flex-start}
+.opt[aria-pressed="true"]{background:var(--cb);color:var(--c);box-shadow:inset 0 -2px 0 var(--c)}
+.hint{font-size:12.5px;color:var(--ink3);max-width:68ch}
+.hint:empty{display:none}
+.note-row{display:flex;gap:8px;align-items:flex-start}
 textarea{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 10px;min-height:44px;height:44px;resize:vertical}
 textarea:focus{border-color:var(--focus);outline:1px solid var(--focus);outline-offset:0;height:auto;min-height:72px}
-.saved{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:13px;min-width:44px;text-align:right}
+.send{font:inherit;font-size:13px;font-weight:500;background:var(--panel);color:var(--ink);border:1px solid var(--line2);padding:0 14px;min-height:44px;cursor:pointer}
+.send:hover{background:var(--hover)}
+.send[disabled]{color:var(--ink3);cursor:default;background:var(--panel)}
+.saved{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.saved:empty{display:none}
 .empty{padding:40px 0;color:var(--ink3);font-family:var(--mono);font-size:12.5px;border-bottom:1px solid var(--line)}
 .keys{font-family:var(--mono);font-size:11.5px;color:var(--ink3);padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 16px}
 .keys kbd{font-family:inherit;color:var(--ink2);border:1px solid var(--line);padding:0 4px;margin-right:4px}
-@media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}.gut{flex-direction:row;gap:12px;padding:0 0 6px}.opt kbd,.keys,.fn{display:none}.seg{width:100%}.opt{flex:1;justify-content:center}.row.cur{box-shadow:none;background:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:640px){
+  .row{grid-template-columns:minmax(0,1fr)}.gut{flex-direction:row;gap:12px;padding:0 0 6px}
+  .opt kbd,.keys,.fn{display:none}.row.cur{box-shadow:none;background:none}
+  .decrow{flex-wrap:nowrap}.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));flex:1 1 auto;align-content:start}
+  .seg.ds{flex:0 0 auto;display:flex}.opt{padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 
 <header><div class="wrap">
   <div class="kicker" id="kicker">review</div>
   <h1 id="h1"></h1>
   <p class="intro" id="intro"></p>
-  <div class="legend"><span><i class="dot" style="--c:var(--ok)"></i>Approve: Claude applies it as written</span><span><i class="dot" style="--c:var(--chg)"></i>Change: say what in the note</span><span><i class="dot" style="--c:var(--skip)"></i>Skip: leave it out</span></div>
+  <div class="legend" id="legend"></div>
   <div class="status" id="status" role="status" aria-live="polite"><i class="dot"></i><span id="status-t">connecting</span></div>
 </div></header>
-<div class="bar"><div class="prog" id="prog"></div><div class="wrap bar-row"><div class="tabs" id="tabs"></div><button class="finish" type="button" id="finish">Finish</button></div></div>
-<main class="wrap"><div id="list"></div><div class="keys"><span><kbd>j</kbd><kbd>k</kbd>move</span><span><kbd>a</kbd>approve</span><span><kbd>c</kbd>change</span><span><kbd>s</kbd>skip</span><span><kbd>n</kbd>note</span><span><kbd>esc</kbd>leave note</span></div></main>
+<div class="bar"><div class="prog" id="prog"></div><div class="wrap bar-row"><div class="tabs" id="tabs"></div><button class="pill" type="button" id="pill" hidden></button><button class="finish" type="button" id="finish">Finish</button></div></div>
+<main class="wrap"><div id="list"></div><div class="keys"><span><kbd>j</kbd><kbd>k</kbd>move</span><span><kbd>1</kbd>–<kbd>9</kbd>decide</span><span><kbd>d</kbd>discuss</span><span><kbd>c</kbd>comment</span><span><kbd>⌘</kbd><kbd>↵</kbd>send</span><span><kbd>esc</kbd>leave comment</span></div></main>
 
-<!-- The agent replaces only this JSON block (and the <title>). Write every "<" inside it as <. -->
+<!-- The agent replaces only this JSON block (and the <title>). Write every "<" inside it as \u003c. -->
 <script type="application/json" id="review">
 {"title":"REVIEW_TITLE","intro":"What this review is about, in one or two sentences.",
+ "actions":[{"id":"ok","label":"Approve","tone":"go","hint":"Claude applies it as written. A comment adds a tweak."},{"id":"skip","label":"Skip","tone":"mute","hint":"Leave it out."}],
  "rows":[
   {"id":"r01","group":"Example group","title":"A row with a body","body":"Why this matters and what Claude proposes."},
-  {"id":"r02","group":"Example group","title":"A before/after row","before":"Old text","after":"New text","rev":1}
+  {"id":"r02","group":"Example group","title":"A before/after row","before":"Old text","after":"New text","rev":1},
+  {"id":"r03","group":"Example group","title":"A row with its own buttons","body":"Pick one.","actions":[{"id":"a","label":"Option A","hint":"Short version"},{"id":"b","label":"Option B","hint":"Long version"}]}
  ]}
 </script>
 
 <script>
-const CFG=JSON.parse(document.getElementById("review").textContent);
-const ROWS=CFG.rows||[];
+/* Data, all in the artifact's db (Claude reads and writes it with ArtifactData / db tools):
+   decisions/<row>   {d: action id | "discuss" | null, label, rev, at}             written by the page
+   messages/<row>~x  {row, by: "user" | "claude", text, rev, at}                  one doc per comment, both sides
+   revisions/<row>   {rev, title?, body?, before?, after?, actions?, at}          Claude's newer version of a row
+   meta/status       {done, at, open, discuss, counts}                            written by Finish
+   replies/<row>     legacy single reply from pages before threads; still shown */
+const $=id=>document.getElementById(id);
+const CFG=JSON.parse($("review").textContent);
+const BASE=CFG.rows||[];
 const LS="review:"+(CFG.title||"page");
-const NAME={ok:"approved",chg:"change",skip:"skipped"};
-let D={},PEND={},REPLY={},F="all",CUR=null,db=null,cm=null,live=false;
-try{D=JSON.parse(localStorage.getItem(LS)||"{}")||{};PEND=JSON.parse(localStorage.getItem(LS+":pending")||"{}")||{}}catch(e){}
+const TONES=["go","hold","stop","mute","plain"];
+const DEF=[{id:"ok",label:"Approve",tone:"go",hint:"Claude applies it as written. A comment adds a tweak."},{id:"skip",label:"Skip",tone:"mute",hint:"Leave it out."}];
+const DISCUSS={id:"discuss",label:"Discuss",tone:"talk",hint:"Not final yet: Claude answers here or posts a new version, then you decide."};
+function cleanActs(a){
+  if(!Array.isArray(a))return null;const seen=new Set(),out=[];
+  a.forEach(x=>{if(!x||typeof x.id!=="string"||!x.id||x.id==="discuss"||seen.has(x.id)||typeof x.label!=="string"||!x.label.trim())return;
+    seen.add(x.id);out.push({id:x.id,label:x.label.trim().slice(0,32),tone:TONES.includes(x.tone)?x.tone:"plain",hint:typeof x.hint==="string"?x.hint:""})});
+  return out.length?out.slice(0,9):null}
+const PAGE_ACTS=cleanActs(CFG.actions)||DEF;
+let ROWS=BASE.slice(),OV={},D={},PEND={},T={},TP={},REPLY={},DRAFT={},SEEN={},ST={},WAIT={};
+let F="all",CUR=null,db=null,cm=null,live=false,WT=null;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k)||"null")||d}catch(e){return d}};
+D=load("",{});PEND=load(":pending",{});TP=load(":msgs",{});DRAFT=load(":drafts",{});SEEN=load(":seen",{});
+for(const k in TP){T[k]=TP[k];TP[k]=1}
+function keep(){try{localStorage.setItem(LS,JSON.stringify(D));localStorage.setItem(LS+":pending",JSON.stringify(PEND));
+  const p={};for(const k in TP)if(T[k])p[k]=T[k];localStorage.setItem(LS+":msgs",JSON.stringify(p));
+  localStorage.setItem(LS+":drafts",JSON.stringify(DRAFT));localStorage.setItem(LS+":seen",JSON.stringify(SEEN))}catch(e){}}
 const RID=id=>"row-"+id;
 const byId=id=>ROWS.find(x=>String(x.id)===String(id));
-const label=id=>PEND[id]?(db?"saving":"on this device"):(D[id]&&D[id].at?"saved":"");
 const rev=r=>r.rev||1;
+const acts=r=>cleanActs(r.actions)||PAGE_ACTS;
 const cur=r=>{const v=D[r.id];return v&&v.d&&(v.rev||1)===rev(r)?v.d:null};
-const $=id=>document.getElementById(id);
+function actOf(r,k){if(k==="discuss")return DISCUSS;const a=acts(r).find(x=>x.id===k);if(a)return a;const v=D[r.id];return{id:k,label:(v&&v.label)||k,tone:"plain",hint:""}}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+const clip=(s,n)=>{s=String(s||"").replace(/\s+/g," ").trim();return s.length>n?s.slice(0,n-1)+"…":s};
+const ms=t=>t&&t<1e12?t*1000:(t||0);
+function when(t){t=ms(t);if(!t||t<1e11)return"";const d=new Date(t),n=new Date();
+  return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})}
+
+/* Claude's revisions overlay the rows baked into the page, but only when newer. */
+function merge(){ROWS=BASE.map(r=>{const o=OV[r.id];if(!o||!Number.isInteger(o.rev)||o.rev<=rev(r))return r;
+  const m={...r,rev:o.rev,revised:true};["title","body","before","after"].forEach(k=>{if(k in o)m[k]=typeof o[k]==="string"?o[k]:undefined});
+  const a=cleanActs(o.actions);if(a)m.actions=a;return m})}
+
+/* Thread of one row: messages, plus a legacy note and reply if the row has them. */
+function msgs(id){
+  const out=[];for(const k in T){const m=T[k];if(m&&String(m.row)===String(id)&&typeof m.text==="string")out.push(m)}
+  const v=D[id];if(v&&v.note)out.push({id:"legacy-note",by:"user",text:v.note,rev:v.rev||1,at:v.at||0});
+  const rp=REPLY[id];if(rp&&rp.text)out.push({id:"legacy-reply",by:"claude",text:rp.text,rev:rp.rev||1,at:rp.at||((v&&v.at||0)+1)});
+  return out.sort((a,b)=>ms(a.at)-ms(b.at));
+}
+const claudeCount=id=>msgs(id).filter(m=>m.by==="claude").length;
+const unread=id=>claudeCount(id)>(SEEN[id]||0);
+const waiting=id=>{const m=msgs(id),l=m[m.length-1];return!!l&&l.by!=="claude"};
+// Only the badge changes here: rebuilding the row under a finger would swallow the tap.
+function seen(id){if(!unread(id))return;SEEN[id]=claudeCount(id);keep();const a=$(RID(id)),n=a&&a.querySelector(".gut .new");if(n)n.remove();bar()}
+
 $("h1").textContent=CFG.title||"Review";$("intro").textContent=CFG.intro||"";
-$("kicker").textContent="review · "+ROWS.length+" items";
-function counts(){const n={all:ROWS.length,open:0,ok:0,chg:0,skip:0};ROWS.forEach(r=>n[cur(r)||"open"]++);return n}
+$("kicker").textContent="review · "+BASE.length+" items";
+(function legend(){const lg=$("legend");[...PAGE_ACTS,DISCUSS].forEach(a=>{const s=el("span","t-"+a.tone),d=el("i","dot");
+  s.append(d,el("b",null,a.label));if(a.hint)s.append(" "+a.hint);lg.append(s)})})();
+
+function tabList(){
+  const t=[["all","All"],["open","Open"],["discuss","Discuss"]],have=new Set(t.map(x=>x[0]));
+  const add=(id,l)=>{if(!have.has(id)){have.add(id);t.push([id,l])}};
+  // A row's own buttons get a tab only once someone picks one, so a page of one-off choices keeps a short tab row.
+  PAGE_ACTS.forEach(a=>add(a.id,a.label));ROWS.forEach(r=>{const d=cur(r);if(d)add(d,actOf(r,d).label)});return t}
+function counts(){const n={all:ROWS.length,open:0,discuss:0};ROWS.forEach(r=>{const k=cur(r)||"open";n[k]=(n[k]||0)+1});return n}
+function summary(n){return tabList().filter(([k])=>k!=="all"&&k!=="open"&&n[k]).map(([k,l])=>n[k]+" "+l).concat(n.open+" open").join(", ")}
 function bar(){
   const n=counts(),tabs=$("tabs"),prog=$("prog");tabs.textContent="";prog.textContent="";
-  [["all","All"],["open","Open"],["ok","Approved"],["chg","Change"],["skip","Skipped"]].forEach(([k,l])=>{
-    const b=el("button","tab");b.type="button";b.dataset.f=k;b.setAttribute("aria-pressed",String(F===k));b.append(l," ",el("b",null,String(n[k])));tabs.append(b)});
-  ROWS.forEach(r=>{const i=el("i",cur(r)||"");i.title=r.id;prog.append(i)});
+  tabList().forEach(([k,l])=>{const b=el("button","tab");b.type="button";b.dataset.f=k;b.setAttribute("aria-pressed",String(F===k));b.append(l," ",el("b",null,String(n[k]||0)));tabs.append(b)});
+  ROWS.forEach(r=>{const d=cur(r),i=el("i",d?"t-"+actOf(r,d).tone:"");i.title=r.id;prog.append(i)});
+  const u=ROWS.filter(r=>unread(r.id)).length,p=$("pill");p.hidden=!u;p.textContent=u+(u===1?" new reply":" new replies");
   const f=$("finish");if(!f.disabled&&f.dataset.sig!==JSON.stringify(n)){delete f.dataset.sig;f.title="";f.textContent="Finish";if(n.open)f.append(el("span","fn"," · "+n.open+" open"))}
 }
+
 const okSrc=s=>typeof s==="string"&&/^(?!\/\/)[A-Za-z0-9_\-./]+\.(png|jpe?g|webp|gif|svg|html?)$/i.test(s)&&!s.includes("..");
 function lightbox(title,node){const lb=el("div","lb");lb.setAttribute("role","dialog");lb.setAttribute("aria-modal","true");lb.setAttribute("aria-label",title);
   const hd=el("div","lb-hd"),x=el("button","lb-x","Close");x.type="button";hd.append(el("span",null,title),x);const body=el("div","lb-body");body.append(node);lb.append(hd,body);
@@ -175,21 +260,49 @@ function visuals(r,c){
     const f=el("iframe");f.src=r.mock;f.title="Live mock for "+r.id;f.loading="lazy";f.setAttribute("sandbox","allow-scripts allow-forms");f.style.height=(Number(r.mock_height)||420)+"px";
     z.onclick=()=>{const g=el("iframe");g.src=r.mock;g.title="Live mock for "+r.id;g.setAttribute("sandbox","allow-scripts allow-forms");lightbox("Live mock · "+r.title,g)};m.append(hd,f);c.append(m)}
 }
-function row(r){
-  const v=D[r.id]||{},d=cur(r),same=(v.rev||1)===rev(r);
-  const a=el("article","row");a.id=RID(r.id);a.dataset.row=r.id;a.tabIndex=-1;if(d)a.dataset.d=d;if(CUR===r.id)a.classList.add("cur");
-  const g=el("div","gut");g.append(el("span","id",r.id),el("span","st",d?NAME[d]:"open"));
-  const c=el("div","content");c.append(el("h3",null,r.title||""));
-  if(r.body)c.append(el("p","body",r.body));
+function content(r,c){
+  c.append(el("h3",null,r.title||""));if(r.body)c.append(el("p","body",r.body));
   if(r.before!=null||r.after!=null){const df=el("div","diff");if(r.before)df.append(el("div","b",r.before));if(r.after)df.append(el("div","a",r.after));c.append(df)}
   visuals(r,c);
-  if(v.d&&!same){const p=el("div","note-prev");p.append(el("span","who","earlier version · "+(NAME[v.d]||v.d)),document.createTextNode(v.note||"no note"));c.append(p)}
-  const rp=REPLY[r.id];if(rp&&rp.text&&(rp.rev||1)===rev(r)){const p=el("div","reply");p.append(el("span","who","claude"),document.createTextNode(rp.text));c.append(p)}
-  const dec=el("div","dec"),seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Decision for "+r.id);
-  [["ok","Approve","a"],["chg","Change","c"],["skip","Skip","s"]].forEach(([k,l,key])=>{const b=el("button","opt "+k);b.type="button";b.dataset.dec=k;b.dataset.id=r.id;b.setAttribute("aria-pressed",String(d===k));b.append(l,el("kbd",null,key));seg.append(b)});
-  const nr=el("div","note-row"),t=el("textarea");t.id="n-"+r.id;t.dataset.note=r.id;t.rows=1;t.placeholder=d==="chg"?"What should change?":"Note for Claude";t.setAttribute("aria-label","Note for "+r.id);t.value=same?(v.note||""):"";
-  const s=el("span","saved",same?label(r.id):"");s.id="s-"+r.id;s.setAttribute("aria-live","polite");nr.append(t,s);dec.append(seg,nr);c.append(dec);
-  a.append(g,c);return a;
+}
+function thread(r,box){
+  const v=D[r.id];
+  if(v&&v.d&&v.d!=="discuss"&&(v.rev||1)!==rev(r)){const p=el("div","prev");p.append(el("span","who","earlier version · "+(v.label||actOf(r,v.d).label)));box.append(p)}
+  let rv=null;
+  msgs(r.id).forEach(m=>{const mr=m.rev||1;if(rv!==null&&mr>rv)box.append(el("div","rev-mark","v"+mr+" · new version"));rv=rv===null?mr:Math.max(rv,mr);
+    const p=el("div","msg "+(m.by==="claude"?"claude":"user"));
+    p.append(el("span","who",[m.by==="claude"?"claude":"you",when(m.at),TP[m.id]?"sending":""].filter(Boolean).join(" · ")),document.createTextNode(m.text));box.append(p)});
+  if(r.revised&&rv!==null&&rv<rev(r))box.append(el("div","rev-mark","v"+rev(r)+" · new version above"));
+  if(WAIT[r.id])box.append(el("div","typing","claude is replying"));
+}
+function btn(r,a,d,key){const b=el("button","opt t-"+a.tone);b.type="button";b.dataset.dec=a.id;b.dataset.id=r.id;b.setAttribute("aria-pressed",String(d===a.id));
+  if(a.hint)b.title=a.hint;b.append(a.label);if(key)b.append(el("kbd",null,key));return b}
+function status(id){if(ST[id])return ST[id];if(DRAFT[id])return"draft · not sent yet";if(PEND[id])return db?"saving":"on this device";return""}
+function paint(a,r){
+  const id=r.id,d=cur(r),act=d?actOf(r,d):null;
+  a.className="row"+(act?" t-"+act.tone:"")+(CUR===id?" cur":"");if(d)a.dataset.d=d;else delete a.dataset.d;
+  const g=a.querySelector(".gut");g.textContent="";g.append(el("span","id",id),el("span","st",act?act.label.toLowerCase():"open"));
+  if(rev(r)>1)g.append(el("span","ver","v"+rev(r)));if(unread(id))g.append(el("span","new","new reply"));
+  const sub=a.querySelector(".sub"),sig=JSON.stringify([rev(r),r.title,r.body,r.before,r.after]);
+  if(sub.dataset.sig!==sig){sub.dataset.sig=sig;sub.textContent="";content(r,sub)}
+  const th=a.querySelector(".th");th.textContent="";thread(r,th);
+  const dr=a.querySelector(".decrow"),asig=JSON.stringify(acts(r).map(x=>[x.id,x.label,x.tone,x.hint]));
+  if(dr.dataset.sig!==asig){const fe=document.activeElement,foc=fe&&dr.contains(fe)?fe.dataset.dec:null;dr.textContent="";dr.dataset.sig=asig;
+    const seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Decision for "+id);
+    acts(r).forEach((x,i)=>seg.append(btn(r,x,d,String(i+1))));const ds=el("div","seg ds");ds.append(btn(r,DISCUSS,d,"d"));dr.append(seg,ds);
+    if(foc){const f=[...dr.querySelectorAll("[data-dec]")].find(b=>b.dataset.dec===foc);if(f)f.focus({preventScroll:true})}}
+  dr.querySelectorAll("[data-dec]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.dec===d)));
+  a.querySelector(".hint").textContent=act?(act.hint?act.label+": "+act.hint:""):(cleanActs(r.actions)?acts(r).filter(x=>x.hint).map(x=>x.label+": "+x.hint).join(" · "):"");
+  const t=a.querySelector("textarea");t.placeholder=d==="discuss"?"Question or change for Claude":"Comment for Claude";
+  a.querySelector(".send").disabled=!t.value.trim();a.querySelector(".saved").textContent=status(id);
+}
+function row(r){
+  const a=el("article","row");a.id=RID(r.id);a.dataset.row=r.id;a.tabIndex=-1;
+  const c=el("div","content"),dec=el("div","dec"),nr=el("div","note-row"),t=el("textarea"),s=el("span","saved"),send=el("button","send","Send");
+  t.id="n-"+r.id;t.dataset.note=r.id;t.rows=1;t.setAttribute("aria-label","Comment on "+r.id);t.value=DRAFT[r.id]||"";
+  send.type="button";send.dataset.send=r.id;s.setAttribute("aria-live","polite");
+  nr.append(t,send);dec.append(el("div","decrow"),el("div","hint"),nr,s);c.append(el("div","sub"),el("div","th"),dec);a.append(el("div","gut"),c);
+  paint(a,r);return a;
 }
 const vis=()=>ROWS.filter(r=>F==="all"||(cur(r)||"open")===F);
 function render(){
@@ -198,59 +311,100 @@ function render(){
   rs.forEach(r=>{const g=r.group||"";if(g&&g!==last)list.append(el("div","grp",g));last=g;list.append(row(r))});
   bar();scrollTo(0,y);if(fid&&$(fid))$(fid).focus({preventScroll:true});
 }
-function keep(){try{localStorage.setItem(LS,JSON.stringify(D));localStorage.setItem(LS+":pending",JSON.stringify(PEND))}catch(e){}}
-const showSaved=id=>{const s=$("s-"+id);if(s)s.textContent=label(id)};
+function repaint(id){const a=$(RID(id)),r=byId(id);if(a&&r)paint(a,r);bar()}
+function paintAll(){document.querySelectorAll(".row[data-row]").forEach(a=>{const r=byId(a.dataset.row);if(r)paint(a,r)});bar()}
+
+/* Saving: decisions and messages go to db; anything unsaved waits in localStorage and is retried. */
 async function push(id){
   if(!db||!PEND[id])return;
-  try{await db.doc("decisions/"+id).set(D[id]);delete PEND[id];keep()}
-  catch(e){const s=$("s-"+id);if(s)s.textContent="not saved · retrying";setTimeout(()=>push(id),5000);return}
-  showSaved(id);
+  try{await db.doc("decisions/"+id).set(D[id]);delete PEND[id];keep();if(!ST[id])ST[id]="saved"}
+  catch(e){ST[id]="not saved · retrying";setTimeout(()=>{if(ST[id]==="not saved · retrying")ST[id]="";push(id)},5000)}
+  repaint(id);
 }
-function save(id,patch){
-  const r=byId(id),old=D[id]||{},base=(old.rev||1)===rev(r)?old:{};
-  D[id]={d:null,note:"",...base,...patch,rev:rev(r),at:Date.now()};PEND[id]=1;keep();showSaved(id);
-  return push(id);
+function save(id,patch){const r=byId(id),old=D[id]||{},base=(old.rev||1)===rev(r)?old:{};
+  D[id]={d:null,...base,...patch,rev:rev(r),at:Date.now()};PEND[id]=1;keep();return push(id)}
+async function pushMsg(mid){
+  const m=T[mid];if(!db||!TP[mid]||!m)return;
+  try{const {id,...data}=m;await db.doc("messages/"+mid).set(data);delete TP[mid];keep()}
+  catch(e){setTimeout(()=>pushMsg(mid),5000)}
+  repaint(m.row);
 }
-function flush(){for(const id in timers){clearTimeout(timers[id]);const t=$("n-"+id);if(t)save(id,{note:t.value});delete timers[id]}}
+function post(id,text){
+  const r=byId(id),at=Date.now(),mid=id+"~"+at.toString(36)+Math.random().toString(36).slice(2,5);
+  T[mid]={id:mid,row:id,by:"user",text,rev:rev(r),at};TP[mid]=1;delete DRAFT[id];keep();pushMsg(mid);return mid;
+}
+
+/* Waking Claude: one comment thread per visit, sent to Claude; later wakes reply into it. */
+const WHY={no_session:"Claude isn't listening right now; it answers when it next checks",writers_only:"only editors can wake Claude; it answers after Finish",
+  consent_required:"allow the page to comment for you, then send again",rate_limited:"too many at once; try again in a minute",off:"Claude reads it after Finish"};
+async function wake(text){
+  if(!cm)return"off";let can;try{can=await cm.canSendToClaude()}catch(e){return"error"}if(can!=="available")return can;
+  if(WT){try{await cm.sendToClaude({threadId:WT,text});return"ok"}catch(e){if(e&&(e.code==="consent_required"||e.code==="rate_limited"))return e.code;WT=null}}
+  try{const res=await cm.sendToClaude({anchor:await cm.anchorFor($("h1")),text});WT=res.threadId;return"ok"}catch(e){return e&&e.code||"error"}
+}
+async function ask(id){
+  const r=byId(id),m=msgs(id).filter(x=>x.by!=="claude").pop();
+  const others=ROWS.filter(x=>x.id!==id&&cur(x)==="discuss"&&waiting(x.id)).map(x=>x.id);
+  const text="nodback · discuss "+id+" ("+clip(r.title,80)+"): "+clip(m?m.text:"",1500)+(others.length?" · also waiting: "+others.join(", "):"");
+  ST[id]="asking Claude";repaint(id);
+  const res=await wake(text);
+  if(res==="ok"){WAIT[id]=Date.now();ST[id]="sent · Claude answers here"}else ST[id]="saved · "+(WHY[res]||WHY.off);
+  repaint(id);
+}
+function send(id){
+  const t=$("n-"+id);if(!t)return;const text=t.value.trim();if(!text)return;
+  t.value="";post(id,text);SEEN[id]=claudeCount(id);keep();
+  if(cur(byId(id))==="discuss")ask(id);else{ST[id]="sent · Claude reads it after Finish";repaint(id)}
+}
 function decide(id,k){
-  const r=byId(id),nd=cur(r)===k?null:k;save(id,{d:nd});
-  const a=$(RID(id));if(!a)return;a.querySelectorAll("[data-dec]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.dec===nd)));
-  if(nd)a.dataset.d=nd;else delete a.dataset.d;a.querySelector(".st").textContent=nd?NAME[nd]:"open";
-  const t=a.querySelector("textarea");t.placeholder=nd==="chg"?"What should change?":"Note for Claude";if(nd==="chg")t.focus();bar();
+  const r=byId(id),nd=cur(r)===k?null:k;save(id,{d:nd,label:nd?actOf(r,nd).label:""});ST[id]="";seen(id);repaint(id);
+  if(nd==="discuss"){if(waiting(id))ask(id);else{const t=$("n-"+id);if(t)t.focus()}}
 }
 function setCur(id,scroll){CUR=id;document.querySelectorAll(".row.cur").forEach(x=>x.classList.remove("cur"));const a=$(RID(id));if(a){a.classList.add("cur");if(scroll)a.scrollIntoView({block:"nearest"})}}
+function jumpUnread(){const r=ROWS.find(x=>unread(x.id));if(!r)return;if(!vis().includes(r)){F="all";render()}setCur(r.id);const a=$(RID(r.id));
+  if(a){const th=a.querySelector(".th");(th.lastElementChild||a).scrollIntoView({block:"center"})}seen(r.id)}
+
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-f]");if(t){F=t.dataset.f;render();return}
   const b=e.target.closest("[data-dec]");if(b){setCur(b.dataset.id);decide(b.dataset.id,b.dataset.dec);return}
-  const rw=e.target.closest(".row");if(rw)setCur(rw.dataset.row);
+  const s=e.target.closest("[data-send]");if(s){setCur(s.dataset.send);send(s.dataset.send);return}
+  if(e.target.closest("#pill")){jumpUnread();return}
+  const rw=e.target.closest(".row");if(rw){setCur(rw.dataset.row);seen(rw.dataset.row)}
 });
+document.addEventListener("focusin",e=>{const rw=e.target.closest&&e.target.closest(".row");if(rw)seen(rw.dataset.row)});
 document.addEventListener("keydown",e=>{
   if(document.querySelector(".lb"))return;
-  if(e.target.matches("textarea")){if(e.key==="Escape"){e.target.blur();const a=CUR&&$(RID(CUR));if(a)a.focus({preventScroll:true})}return}
-  if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches("input,button")&&e.key===" ")return;
+  if(e.target.matches("textarea")){const id=e.target.dataset.note;
+    if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();send(id)}
+    else if(e.key==="Escape"){e.target.blur();const a=CUR&&$(RID(CUR));if(a)a.focus({preventScroll:true})}return}
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches("input,button")&&(e.key===" "||e.key==="Enter"))return;
   const rs=vis().map(r=>String(r.id));if(!rs.length)return;let i=rs.indexOf(CUR);
-  if(e.key==="j"||e.key==="k"){i=e.key==="j"?Math.min(rs.length-1,i+1):Math.max(0,i<0?0:i-1);setCur(rs[i],true);e.preventDefault()}
-  else if(CUR&&({a:"ok",c:"chg",s:"skip"})[e.key]){decide(CUR,({a:"ok",c:"chg",s:"skip"})[e.key]);e.preventDefault()}
-  else if(CUR&&e.key==="n"&&$("n-"+CUR)){$("n-"+CUR).focus();e.preventDefault()}
+  if(e.key==="j"||e.key==="k"){i=e.key==="j"?Math.min(rs.length-1,i+1):Math.max(0,i<0?0:i-1);setCur(rs[i],true);seen(rs[i]);e.preventDefault();return}
+  if(!CUR)return;const r=byId(CUR);
+  if(/^[1-9]$/.test(e.key)){const a=acts(r)[Number(e.key)-1];if(a){decide(CUR,a.id);e.preventDefault()}}
+  else if(e.key==="d"){decide(CUR,"discuss");e.preventDefault()}
+  else if((e.key==="c"||e.key==="n")&&$("n-"+CUR)){$("n-"+CUR).focus();e.preventDefault()}
 });
-const timers={};
-document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;const s=$("s-"+id);if(s)s.textContent="typing";
-  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];save(id,{note:e.target.value})},700)});
-document.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.note)flush()});
-addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;
+  const v=e.target.value;if(v.trim())DRAFT[id]=v;else delete DRAFT[id];if(ST[id]&&!/^not saved/.test(ST[id]))ST[id]="";keep();
+  const a=$(RID(id));if(a){a.querySelector(".send").disabled=!v.trim();a.querySelector(".saved").textContent=status(id)}});
+setInterval(()=>{const now=Date.now();for(const id in WAIT)if(now-WAIT[id]>6e5){delete WAIT[id];ST[id]="no answer yet · Claude reads it after Finish";repaint(id)}},30000);
 
 $("finish").addEventListener("click",async e=>{
-  flush();const btn=e.currentTarget,n=counts();btn.dataset.sig=JSON.stringify(n);
-  const text="Review finished: "+n.ok+" approved, "+n.chg+" change, "+n.skip+" skipped, "+n.open+" open.";
+  const btn=e.currentTarget;
+  // Unsent comments are almost always forgotten sends: post them with the review.
+  let posted=0;document.querySelectorAll("textarea[data-note]").forEach(t=>{const v=t.value.trim();if(v){t.value="";post(t.dataset.note,v);posted++}});
+  for(const id in DRAFT){if(DRAFT[id].trim()&&!$("n-"+id)){post(id,DRAFT[id].trim());posted++}}
+  const n=counts();btn.dataset.sig=JSON.stringify(n);
+  const text="nodback · review finished: "+summary(n)+"."+(posted?" Posted "+posted+" unsent comment"+(posted>1?"s":"")+".":"");
   btn.disabled=true;btn.textContent="sending";
   // 1. Wake the publishing Claude session through a comment sent to Claude (needs the comments capability).
-  let woke=false;
-  let why="";
-  try{const can=cm?await cm.canSendToClaude():"off";if(can==="available"){await cm.sendToClaude({anchor:await cm.anchorFor($("h1")),text});woke=true}else why=can}catch(err){why=err&&err.code||"error"}
+  const res=await wake(text);
   // 2. Always leave a marker Claude can read on its next check.
-  try{if(db)await db.doc("meta/status").set({done:true,at:Date.now(),open:n.open,ok:n.ok,chg:n.chg,skip:n.skip})}catch(err){}
-  btn.textContent=woke?"Claude notified":db?"Saved · tell Claude you're done":"Offline · tell Claude";
-  btn.title=why?"Claude was not woken ("+why+")":"";
+  const c={};ROWS.forEach(r=>{const d=cur(r);if(d&&d!=="discuss")c[d]=(c[d]||0)+1});
+  try{if(db)await db.doc("meta/status").set({done:true,at:Date.now(),open:n.open,discuss:n.discuss,counts:c})}catch(err){}
+  btn.textContent=res==="ok"?"Claude notified":db?"Saved · tell Claude you're done":"Offline · tell Claude";
+  btn.title=res==="ok"?"":"Claude was not woken ("+res+")";paintAll();
   setTimeout(()=>{btn.disabled=false},1500);
 });
 
@@ -263,11 +417,17 @@ const st=(t,ok)=>{$("status-t").textContent=t;$("status").classList.toggle("live
     if(!db){clearTimeout(t);st("not connected · open signed in to claude.ai");return}
     const docs=s=>{const o={};(s.docs||[]).forEach(d=>{const x=typeof d.data==="function"?d.data():d.data;if(d.id&&x)o[d.id]=x});return o};
     db.collection("decisions").onSnapshot(snap=>{
-      const cached=snap.metadata&&snap.metadata.fromCache;if(!cached){live=true;clearTimeout(t)}const remote=docs(snap),act=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.note;
-      for(const id in remote){if(id!==act&&!PEND[id]&&(!D[id]||(remote[id].at||0)>=(D[id].at||0)))D[id]=remote[id]}
-      keep();if(!cached){st("live · every decision saves for Claude",true);Object.keys(PEND).forEach(push)}if(!act)render();else bar();
+      const cached=snap.metadata&&snap.metadata.fromCache;if(!cached){live=true;clearTimeout(t)}const remote=docs(snap);
+      for(const id in remote){if(!PEND[id]&&(!D[id]||(remote[id].at||0)>=(D[id].at||0)))D[id]=remote[id]}
+      keep();if(!cached){st("live · every decision and comment saves for Claude",true);Object.keys(PEND).forEach(push);Object.keys(TP).forEach(pushMsg)}paintAll();
     },err=>{clearTimeout(t);st("connection error · decisions stay in this browser")});
-    db.collection("replies").onSnapshot(snap=>{REPLY=docs(snap);const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.note))render()},()=>{});
+    db.collection("messages").onSnapshot(snap=>{
+      const remote=docs(snap);for(const k in T)if(!TP[k]&&!remote[k])delete T[k];
+      for(const k in remote){const m=remote[k];if(!T[k]&&m.by==="claude"){delete WAIT[m.row];if(/^(sent|asking|no answer)/.test(ST[m.row]||""))ST[m.row]=""}T[k]={...m,id:k};delete TP[k]}
+      keep();paintAll();
+    },()=>{});
+    db.collection("revisions").onSnapshot(snap=>{OV=docs(snap);merge();paintAll()},()=>{});
+    db.collection("replies").onSnapshot(snap=>{REPLY=docs(snap);paintAll()},()=>{});
   }catch(e){clearTimeout(t);st("not connected")}
   try{cm=await window.claude?.use("comments")}catch(e){cm=null}
 })();

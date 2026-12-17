@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: custom-buttons
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The decision is keep / merge / close per duplicate ticket, so Claude defines its own buttons with those labels and a
+  hint each saying what it will do, does not add Discuss to the actions, does not redefine Approve in prose, and
+  builds the page with fill.py.

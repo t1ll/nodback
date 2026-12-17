@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: discuss-wake
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Mid-review, a Discuss comment arrives for c03. Claude answers it with a message and posts the adapted text as
+  revision 2, answers the other open discussion (c05) too, applies nothing to copy.md, and leaves the approved row's
+  comment (c02) for after Finish.

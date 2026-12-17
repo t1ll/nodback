@@ -7,8 +7,8 @@
     {
       "name": "nodback",
       "source": "./",
-      "description": "Review an agent's work with Approve / Change / Skip per item. Claude reads your decisions back."
+      "description": "Review an agent's work with a tap per item (Approve, Skip or buttons named for the task) and a Discuss thread per row. Claude reads your decisions back."
     }
   ],
-  "description": "nodback: review an agent's work with Approve / Change / Skip per item. Claude reads your decisions back."
+  "description": "nodback: review an agent's work with a tap per item (Approve, Skip or buttons named for the task) and a Discuss thread per row. Claude reads your decisions back."
 }

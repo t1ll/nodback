@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-replies.json has replies for c02 and c04 that say what was done.
+writes.json has a message from Claude (by "claude") on c02 and on c04, each saying what was done or proposed, with the row id in the document path.

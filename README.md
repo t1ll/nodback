@@ -2,9 +2,9 @@
 
 [![skills.sh](https://skills.sh/b/t1ll/nodback)](https://skills.sh/t1ll/nodback/nodback)
 
-**Stop typing "yes to 3, 7 and 12". Approve, Change or Skip each item, and Claude reads it back.**
+**Stop typing "yes to 3, 7 and 12". Decide each item with a tap, talk through the ones that need it, and Claude reads it back.**
 
-nodback is a skill for [Claude Code](https://code.claude.com). When Claude has a list of things for you to decide (audit findings, copy edits, UI changes, a checklist), it doesn't paste them into chat. It publishes a [claude.ai artifact](https://code.claude.com/docs/en/artifacts) with **Approve**, **Change** and **Skip** on every row, plus a note box. You go through it whenever you like, on any device. Claude then reads your decisions straight from the artifact and gets to work.
+nodback is a skill for [Claude Code](https://code.claude.com). When Claude has a list of things for you to decide (audit findings, copy edits, UI changes, a checklist), it doesn't paste them into chat. It publishes a [claude.ai artifact](https://code.claude.com/docs/en/artifacts) with buttons on every row (**Approve** and **Skip**, or ones Claude names for the task, like Keep / Merge / Close), a **Discuss** button and a comment thread. You go through it whenever you like, on any device. Claude then reads your decisions straight from the artifact and gets to work.
 
 <p align="center"><img src="docs/nodback-demo.gif" alt="Claude publishes a review page; Approve, Change and Skip are clicked on the desktop, the rest is finished on a phone with every decision syncing live, then Claude reads the decisions back and ships what was approved" width="100%"></p>
 
@@ -15,7 +15,8 @@ Reviewing in chat is the slow part of working with an agent. Claude lists 26 fin
 - **You never copy anything back.** Every decision is saved in the artifact's own database, and Claude reads it with one tool call.
 - **Desk or phone, whenever.** Review at your desk next to the code, or open it on the train. All open copies update live.
 - **UI changes too.** Rows can carry screenshots, a before/after slider or a live HTML mock you can click through. Good for polish rounds.
-- **Notes become a conversation.** Ask "how?" in a note and Claude answers under that row, on the same page.
+- **Buttons that fit the question.** Claude names the buttons after the actual answers (Ship / Hold / Drop, Option A / Option B) and says under each what it will do, instead of stretching "Approve" to mean something else.
+- **Discuss when it's almost right.** Tap Discuss, say what's off, and Claude answers in that row's thread or posts a new version you can approve, while you keep reviewing.
 - **Finish wakes Claude up.** Pressing Finish sends a comment to Claude. If the session that made the page is still running, it starts working right away.
 - **Nothing to host.** No server, port, tunnel or account beyond claude.ai.
 
@@ -48,14 +49,14 @@ Claude won't publish a page you didn't ask for. If it has ten or more items for 
 ## How it works
 
 1. **You type `/nodback`.** Claude turns the list into rows and publishes the artifact. Claude can also suggest it by itself when ten or more items are waiting for you and you said you'd review later. It only asks; nothing is published until you say yes.
-2. **You decide.** Approve (Claude applies it as written), Change (say what in the note) or Skip (leave it out).
+2. **You decide.** Tap a button; each one says what Claude will do. Add a comment for a small tweak ("fine, but say 'tasks'"). Tap Discuss when you want an answer or a new version first: if the session that made the page is running, it replies on the page within a minute or two.
 3. **You press Finish.** If the Claude session that made the page is still running, it wakes up. If not, tell Claude to check the page.
-4. **Claude acts.** It applies what you approved, reworks what you sent back, answers your notes under each row and tells you what's left. Reworked rows come back on the same link for another round.
+4. **Claude acts.** It does what each button promised, answers your comments under each row and tells you what's left. Rows still in discussion come back on the same link for another round.
 
 ## Requirements
 
 - **Claude Code signed in with your claude.ai account**, in the terminal or the desktop app. [Artifacts](https://code.claude.com/docs/en/artifacts) are off by default in print mode (`claude -p`) and the Agent SDK, and not available with an API key or on Bedrock, Vertex or Foundry. There the skill tells you and falls back to a Markdown checklist.
-- **Pages are private** until you share them from the artifact's Share menu. Anyone you give edit access can also make decisions on it.
+- **Pages are private** until you share them from the artifact's Share menu. Anyone you give edit access can also decide and comment on it.
 
 ## How it compares
 
@@ -68,6 +69,10 @@ Claude won't publish a page you didn't ask for. If it has ten or more items for 
 | Reviewing in chat | Whatever Claude pasted | The terminal | You type it back |
 
 The idea of an approval inbox is old. nodback removes the setup: one publish gives you a review page built for that task, on any device, with every decision stored.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md). 0.2.0 added custom buttons, Discuss and a comment thread per row.
 
 ## Contributing
 
